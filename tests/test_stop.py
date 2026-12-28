@@ -1,4 +1,4 @@
-"""HAProxy ends together with the server that has started it, in whatever way that server ends.
+"""HAProxy ends together with the server that has started it, when the server is told to stop and when its start fails.
 
 A small program stands in for HAProxy. It notes its process id and goes on until it is told to end."""
 import os

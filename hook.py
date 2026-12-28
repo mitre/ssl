@@ -9,7 +9,7 @@ name = 'SSL'
 description = 'Run an SSL proxy in front of the server'
 address = None
 
-STOP_TIMEOUT = 5  # seconds that HAProxy gets to end by itself
+STOP_TIMEOUT = 3  # seconds that HAProxy gets to end by itself. Caldera waits 5 seconds for a plugin
 _proxy = None  # the HAProxy that this server has started
 
 
