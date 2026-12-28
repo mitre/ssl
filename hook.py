@@ -24,6 +24,7 @@ def _read_default_cert():
 
 
 async def _check_using_default_cert():
+    """Write a warning to the log if the proxy uses the certificate that comes with the plugin. Waits 5 seconds, so that the proxy can start."""
     await asyncio.sleep(5)
     server_cert = get_server_certificate(('127.0.0.1', 8443))
     default_cert = _read_default_cert()
@@ -43,6 +44,11 @@ def _stop_proxy(proxy: Popen) -> None:
 
 
 async def enable(services):
+    """Start HAProxy with the settings of the user, or with those of the plugin if there are none, and check its certificate.
+
+    :param services: services of Caldera by name, not used here
+    :raises FileNotFoundError: if HAProxy is not installed
+    """
     global _proxy
     haproxy_conf = 'plugins/ssl/templates/haproxy.conf'
     user_conf = 'plugins/ssl/conf/haproxy.conf'
@@ -55,5 +61,9 @@ async def enable(services):
 
 
 async def destroy(services):
+    """Stop the HAProxy that this server has started. Called when the plugin is turned off or the server stops.
+
+    :param services: services of Caldera by name, not used here
+    """
     if _proxy:
         await asyncio.get_running_loop().run_in_executor(None, _stop_proxy, _proxy)
