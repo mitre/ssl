@@ -6,11 +6,13 @@ This plugin adds HTTPS to Caldera.
 
 When this plugin has been loaded, Caldera will start the HAProxy service on the machine and then serve Caldera at `https://[YOUR_IP]:8443`, in addition to the normal `http://[YOUR_IP]:8888`.
 
-The plugin is not enabled by default. To enable it, install HAProxy (see below), stop Caldera, add `ssl` to the `plugins` list in `conf/local.yml` (`conf/default.yml` if you start the server with `--insecure`), and start Caldera again.
+To enable the plugin, install HAProxy, stop Caldera, add `ssl` to the `plugins` list in `conf/local.yml` (`conf/default.yml` before the first start and with `--insecure`), and start Caldera again.
 
 All deployed agents should use the correct address to connect to Caldera. 
 
-If you would like to modify any of the proxy details, you can do so by copying the `templates/haproxy.conf` file to `conf/haproxy.conf`, modifying the copy and restarting Caldera. When that copy exists, the plugin reads only the copy. Both files are in the folder of the plugin. They expect Caldera at `127.0.0.1:8888`; if you change the host or port of Caldera, change that line in the copy too.
+To change the proxy details, copy `templates/haproxy.conf` to `conf/haproxy.conf` in the folder of the plugin, modify the copy and restart Caldera. The plugin then reads the copy. Both files expect Caldera at `127.0.0.1:8888`; set that line in the copy to the host and port of your Caldera server.
+
+[Read the full docs](https://caldera.readthedocs.io/en/latest/Plugin-library.html#ssl)
 
 ## Requirements
 * Any Linux or MacOS
