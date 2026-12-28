@@ -1,12 +1,16 @@
+import atexit
 import logging
 import asyncio
 import os.path
-from subprocess import Popen
+from subprocess import Popen, TimeoutExpired
 from ssl import get_server_certificate
 
 name = 'SSL'
 description = 'Run an SSL proxy in front of the server'
 address = None
+
+STOP_TIMEOUT = 5  # seconds that HAProxy gets to end by itself
+_proxy = None  # the HAProxy that this server has started
 
 
 def _read_default_cert():
@@ -28,11 +32,28 @@ async def _check_using_default_cert():
                      'to improve security. Please see documentation.')
 
 
+def _stop_proxy(proxy: Popen) -> None:
+    """End this HAProxy and no other one. Nothing happens if it has ended already."""
+    proxy.terminate()
+    try:
+        proxy.wait(STOP_TIMEOUT)
+    except TimeoutExpired:
+        proxy.kill()
+        proxy.wait()
+
+
 async def enable(services):
+    global _proxy
     haproxy_conf = 'plugins/ssl/templates/haproxy.conf'
     user_conf = 'plugins/ssl/conf/haproxy.conf'
     if os.path.isfile(user_conf):
         haproxy_conf = user_conf
-    Popen(['haproxy', '-q', '-f', haproxy_conf])
+    _proxy = Popen(['haproxy', '-q', '-f', haproxy_conf])
+    atexit.register(_stop_proxy, _proxy)  # a server that fails while it starts does not call destroy
     loop = asyncio.get_event_loop()
     loop.create_task(_check_using_default_cert())
+
+
+async def destroy(services):
+    if _proxy:
+        await asyncio.get_running_loop().run_in_executor(None, _stop_proxy, _proxy)
